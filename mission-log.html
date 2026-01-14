@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mission Log</title>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    
+    html, body, #root {
+      margin: 0;
+      padding: 0;
+      background: #0a0a0f;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    
+    /* Prevent iOS zoom on input focus */
+    @supports (-webkit-touch-callout: none) {
+      input, textarea {
+        font-size: 16px !important;
+      }
+    }
+    
+    textarea {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+    
+    textarea:focus {
+      border-color: #00d4ff !important;
+      background: rgba(0,212,255,0.05) !important;
+      outline: none !important;
+    }
+    
+    textarea::placeholder {
+      color: rgba(255,255,255,0.3);
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Emoji Animations */
+    @keyframes flame-flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      25% { transform: scale(1.1) rotate(2deg); }
+      50% { transform: scale(1.05) rotate(-1deg); }
+      75% { transform: scale(1.15) rotate(1deg); }
+    }
+    
+    @keyframes wind-blow {
+      0%, 100% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(4px) scale(1.1); }
+    }
+    
+    @keyframes water-drop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(3px) scale(0.95); }
+    }
+    
+    @keyframes electric-pulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.2); filter: brightness(1.5); }
+    }
+    
+    @keyframes thermometer-rise {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1) translateY(-2px); }
+    }
+    
+    @keyframes snowflake-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    
+    @keyframes spin-icon {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(1.2); filter: brightness(1.5); }
+      50% { transform: scale(1); filter: brightness(1.2); }
+      75% { transform: scale(1.15); filter: brightness(1.4); }
+    }
+    
+    @keyframes sunrise {
+      0%, 100% { transform: translateY(0); filter: brightness(1); }
+      50% { transform: translateY(-3px); filter: brightness(1.2); }
+    }
+    
+    @keyframes sunset {
+      0%, 100% { transform: scale(1); filter: brightness(1) saturate(1); }
+      50% { transform: scale(1.1); filter: brightness(1.1) saturate(1.2); }
+    }
+    
+    @keyframes twinkle-icon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.1); }
+    }
+    
+    @keyframes moon-glow {
+      0%, 100% { filter: brightness(1) drop-shadow(0 0 0 transparent); }
+      50% { filter: brightness(1.2) drop-shadow(0 0 8px rgba(255,255,200,0.5)); }
+    }
+    
+    @keyframes star-pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.2) rotate(15deg); }
+    }
+    
+    @keyframes rocket-flame {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-2px) scale(1.05); }
+      50% { transform: translateY(-4px) scale(1.1); }
+      75% { transform: translateY(-2px) scale(1.05); }
+    }
+    
+    @keyframes gentle-breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    
+    @keyframes subtle-nod {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-3deg); }
+      75% { transform: rotate(3deg); }
+    }
+    
+    @keyframes sleepy-bob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(3px) rotate(-5deg); }
+    }
+    
+    @keyframes stress-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-2px); }
+      40% { transform: translateX(2px); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+    
+    @keyframes success-bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    
+    .rocket-lift {
+      animation: rocketLiftSubtle 0.8s ease-out forwards;
+    }
+    
+    @keyframes rocketLiftSubtle {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      40% { transform: translateY(-2px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+    }
+    
+    /* Mission Complete Animation */
+    .mission-complete-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(10, 10, 15, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: overlayFadeIn 0.3s ease forwards;
+    }
+    
+    @keyframes overlayFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+      opacity: 0;
+    }
+    
+    .scan-1 { animation: scanDown 0.8s ease-out 0.1s forwards; }
+    .scan-2 { animation: scanDown 0.8s ease-out 0.3s forwards; }
+    .scan-3 { animation: scanDown 0.8s ease-out 0.5s forwards; }
+    
+    @keyframes scanDown {
+      0% { top: 0; opacity: 0.8; }
+      100% { top: 100%; opacity: 0; }
+    }
+    
+    .data-stream {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    .data-particle {
+      position: absolute;
+      bottom: 0;
+      left: var(--x-start);
+      width: 4px;
+      height: 4px;
+      background: #00d4ff;
+      border-radius: 50%;
+      animation: dataRise var(--duration) ease-out var(--delay) forwards;
+      box-shadow: 0 0 6px #00d4ff;
+    }
+    
+    @keyframes dataRise {
+      0% { transform: translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+    
+    .mission-emblem {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .emblem-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid #00d4ff;
+    }
+    
+    .ring-outer {
+      width: 120px;
+      height: 120px;
+      animation: ringRotate 2s linear infinite, ringPulse 1s ease-out forwards;
+      border-style: dashed;
+    }
+    
+    .ring-middle {
+      width: 90px;
+      height: 90px;
+      animation: ringRotateReverse 1.5s linear infinite, ringPulse 1s ease-out 0.2s forwards;
+    }
+    
+    .ring-inner {
+      width: 60px;
+      height: 60px;
+      animation: ringRotate 1s linear infinite, ringPulse 1s ease-out 0.4s forwards;
+      border-style: dotted;
+    }
+    
+    @keyframes ringRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes ringRotateReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    
+    @keyframes ringPulse {
+      0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+      50% { opacity: 1; }
+      100% { opacity: 1; transform: scale(1) rotate(180deg); }
+    }
+    
+    .emblem-check {
+      position: relative;
+      z-index: 10;
+      animation: checkAppear 0.5s ease-out 0.8s forwards;
+      opacity: 0;
+      transform: scale(0);
+    }
+    
+    @keyframes checkAppear {
+      0% { opacity: 0; transform: scale(0); }
+      50% { transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .check-path {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      animation: drawCheck 0.4s ease-out 1s forwards;
+    }
+    
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    .transmission-text {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      letter-spacing: 4px;
+      color: #00d4ff;
+      opacity: 0;
+      animation: textFadeIn 0.5s ease-out 1.2s forwards;
+    }
+    
+    @keyframes textFadeIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const MorningMissionLog = () => {
+      const [screen, setScreen] = useState('intro');
+      const [showContent, setShowContent] = useState(false);
+      const [isLaunching, setIsLaunching] = useState(false);
+      const [isCompleting, setIsCompleting] = useState(false);
+      const [isDragging, setIsDragging] = useState(false);
+      const buttonRef = useRef(null);
+      const [logData, setLogData] = useState({
+        sleepTime: null,
+        sleepQuality: 5,
+        sleepConditions: [],
+        morningMood: null,
+        contentWithChoices: null,
+        whyNotContent: '',
+        optionalDump: ''
+      });
+      const [stars, setStars] = useState([]);
+
+      const isSunday = new Date().getDay() === 0;
+
+      useEffect(() => {
+        const generatedStars = Array.from({ length: 100 }, (_, i) => ({
+          id: i,
+          left: Math.random() * 100,
+          top: Math.random() * 100,
+          size: Math.random() * 2 + 1,
+          delay: Math.random() * 3,
+          duration: Math.random() * 2 + 2
+        }));
+        setStars(generatedStars);
+        setTimeout(() => setShowContent(true), 100);
+      }, []);
+
+      const formatDate = () => {
+        const date = new Date();
+        return date.toLocaleDateString('en-US', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+      };
+
+      const handleLaunch = () => {
+        setIsLaunching(true);
+        setTimeout(() => {
+          setShowContent(false);
+          setTimeout(() => {
+            setScreen('log');
+            setIsLaunching(false);
+            setTimeout(() => setShowContent(true), 100);
+          }, 400);
+        }, 800);
+      };
+
+      const handleComplete = () => {
+        setIsCompleting(true);
+        setTimeout(() => {
+          setShowContent(false);
+          setTimeout(() => {
+            setScreen('outro');
+            setIsCompleting(false);
+            setTimeout(() => setShowContent(true), 100);
+          }, 800);
+        }, 2000);
+      };
+
+      const handleStartOver = () => {
+        setShowContent(false);
+        setTimeout(() => {
+          setScreen('intro');
+          setLogData({
+            sleepTime: null,
+            sleepQuality: 5,
+            sleepConditions: [],
+            morningMood: null,
+            contentWithChoices: null,
+            whyNotContent: '',
+            optionalDump: ''
+          });
+          setTimeout(() => setShowContent(true), 100);
+        }, 400);
+      };
+
+      const getQualityLabel = (value) => {
+        const labels = {
+          1: 'Terrible', 2: 'Poor', 3: 'Bad', 4: 'Below Average', 5: 'Average',
+          6: 'Fair', 7: 'Good', 8: 'Very Good', 9: 'Great', 10: 'Amazing'
+        };
+        return labels[value] || '';
+      };
+
+      const sleepTimes = [
+        { label: 'Before 9 PM', value: 'before-9pm', icon: '🌅', animation: 'sunrise' },
+        { label: '9-10 PM', value: '9-10pm', icon: '🌆', animation: 'sunset' },
+        { label: '10-11 PM', value: '10-11pm', icon: '🌃', animation: 'twinkle-icon' },
+        { label: '11 PM-12 AM', value: '11pm-12am', icon: '🌙', animation: 'moon-glow' },
+        { label: '12-1 AM', value: '12-1am', icon: '⭐', animation: 'star-pulse' },
+        { label: 'After 1 AM', value: 'after-1am', icon: '🚀', animation: 'rocket-flame' }
+      ];
+
+      const sleepConditions = [
+        { label: 'Heartburn', value: 'heartburn', icon: '🔥', animation: 'flame-flicker' },
+        { label: 'Trouble Breathing', value: 'breathing', icon: '💨', animation: 'wind-blow' },
+        { label: 'Urination', value: 'urination', icon: '💧', animation: 'water-drop' },
+        { label: 'Body Aches', value: 'bodyaches', icon: '⚡', animation: 'electric-pulse' },
+        { label: 'Too Hot', value: 'hot', icon: '🌡️', animation: 'thermometer-rise' },
+        { label: 'Too Cold', value: 'cold', icon: '❄️', animation: 'snowflake-spin' },
+        { label: 'Toss & Turn', value: 'tossing', icon: '🔄', animation: 'spin-icon' },
+        { label: 'None', value: 'none', icon: '✨', animation: 'sparkle' }
+      ];
+
+      const moods = [
+        { label: 'Energized', value: 'energized', emoji: '⚡', color: '#00d4ff', animation: 'electric-pulse' },
+        { label: 'Calm', value: 'calm', emoji: '😌', color: '#4ade80', animation: 'gentle-breathe' },
+        { label: 'Neutral', value: 'neutral', emoji: '😐', color: '#fbbf24', animation: 'subtle-nod' },
+        { label: 'Tired', value: 'tired', emoji: '😴', color: '#f97316', animation: 'sleepy-bob' },
+        { label: 'Stressed', value: 'stressed', emoji: '😰', color: '#ef4444', animation: 'stress-shake' }
+      ];
+
+      const toggleCondition = (value) => {
+        if (value === 'none') {
+          setLogData(prev => ({ ...prev, sleepConditions: ['none'] }));
+        } else {
+          setLogData(prev => {
+            const conditions = prev.sleepConditions.filter(c => c !== 'none');
+            if (conditions.includes(value)) {
+              return { ...prev, sleepConditions: conditions.filter(c => c !== value) };
+            }
+            return { ...prev, sleepConditions: [...conditions, value] };
+          });
+        }
+      };
+
+      const isLogComplete = () => {
+        return logData.sleepTime && logData.morningMood && logData.contentWithChoices !== null;
+      };
+
+      const getSleepScoreColor = (score) => {
+        if (score < 5) return '#ef4444';
+        if (score === 5) return '#00d4ff';
+        return '#4ade80';
+      };
+
+      const getSleepTimeLabel = (value) => {
+        const found = sleepTimes.find(t => t.value === value);
+        return found ? found.label : '—';
+      };
+
+      const getDisruptionsDisplay = () => {
+        if (logData.sleepConditions.length === 0) return '—';
+        if (logData.sleepConditions.includes('none')) return 'None ✨';
+        return logData.sleepConditions.map(c => {
+          const found = sleepConditions.find(sc => sc.value === c);
+          return found ? found.icon : '';
+        }).join(' ');
+      };
+
+      const handleSliderInteraction = (e, container) => {
+        e.preventDefault();
+        const rect = container.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const x = clientX - rect.left;
+        const percentage = Math.max(0, Math.min(1, x / rect.width));
+        const value = Math.round(percentage * 9) + 1;
+        setLogData(prev => ({ ...prev, sleepQuality: value }));
+      };
+
+      const styles = {
+        container: {
+          minHeight: '100vh',
+          background: 'linear-gradient(180deg, #0a0a0f 0%, #0d1117 50%, #0a0a0f 100%)',
+          fontFamily: "'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif",
+          color: '#ffffff',
+          position: 'relative',
+          overflow: 'hidden',
+          maxWidth: '430px',
+          margin: '0 auto',
+          paddingBottom: 'env(safe-area-inset-bottom)'
+        },
+        stars: {
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: 'none',
+          overflow: 'hidden'
+        },
+        star: (star) => ({
+          position: 'absolute',
+          left: `${star.left}%`,
+          top: `${star.top}%`,
+          width: `${star.size}px`,
+          height: `${star.size}px`,
+          background: '#ffffff',
+          borderRadius: '50%',
+          animation: `twinkle ${star.duration}s ease-in-out ${star.delay}s infinite`
+        }),
+        introContainer: {
+          position: 'relative',
+          zIndex: 1,
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          opacity: showContent ? 1 : 0,
+          transform: showContent ? 'translateY(0)' : 'translateY(20px)',
+          transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
+        },
+        introHeader: {
+          padding: '24px',
+          textAlign: 'center'
+        },
+        introLogo: {
+          fontSize: '16px',
+          letterSpacing: '8px',
+          color: '#00d4ff',
+          fontWeight: '600',
+          marginBottom: '8px',
+          textShadow: '0 0 20px rgba(0,212,255,0.5)'
+        },
+        introDate: {
+          fontSize: '16px',
+          color: 'rgba(255,255,255,0.8)',
+          letterSpacing: '2px',
+          fontWeight: '500'
+        },
+        introCenterContent: {
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px'
+        },
+        introTitle: {
+          fontSize: '36px',
+          fontWeight: '700',
+          letterSpacing: '-1px',
+          marginBottom: '32px',
+          background: 'linear-gradient(135deg, #ffffff 0%, #00d4ff 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+          textAlign: 'center'
+        },
+        mediaContainer: {
+          background: 'linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(0,212,255,0.05) 100%)',
+          borderRadius: '24px',
+          padding: '40px',
+          width: '100%',
+          maxWidth: '340px',
+          border: '1px solid rgba(0,212,255,0.2)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '200px',
+          position: 'relative',
+          overflow: 'hidden'
+        },
+        mediaPlaceholder: {
+          textAlign: 'center',
+          color: 'rgba(255,255,255,0.5)'
+        },
+        mediaIcon: {
+          fontSize: '48px',
+          marginBottom: '12px',
+          opacity: 0.7
+        },
+        introFooter: {
+          padding: '24px'
+        },
+        button: {
+          width: '100%',
+          background: 'linear-gradient(135deg, #00d4ff 0%, #0099cc 100%)',
+          border: 'none',
+          borderRadius: '16px',
+          padding: '20px 48px',
+          fontSize: '16px',
+          fontWeight: '600',
+          color: '#0a0a0f',
+          cursor: 'pointer',
+          letterSpacing: '2px',
+          textTransform: 'uppercase',
+          transition: 'all 0.3s ease',
+          boxShadow: '0 4px 24px rgba(0,212,255,0.3)',
+          position: 'relative',
+          overflow: 'hidden'
+        },
+        buttonDisabled: {
+          background: 'linear-gradient(135deg, #333 0%, #222 100%)',
+          color: 'rgba(255,255,255,0.3)',
+          boxShadow: 'none',
+          cursor: 'not-allowed'
+        },
+        content: {
+          position: 'relative',
+          zIndex: 1,
+          padding: '40px 24px 40px',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          opacity: showContent ? 1 : 0,
+          transform: showContent ? 'translateY(0)' : 'translateY(20px)',
+          transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
+        },
+        header: {
+          textAlign: 'center',
+          marginBottom: '32px'
+        },
+        logo: {
+          fontSize: '14px',
+          letterSpacing: '6px',
+          color: '#00d4ff',
+          fontWeight: '500'
+        },
+        questionSection: {
+          marginBottom: '32px'
+        },
+        questionNumber: {
+          fontSize: '12px',
+          color: '#00d4ff',
+          letterSpacing: '2px',
+          fontWeight: '500'
+        },
+        questionTitle: {
+          fontSize: '18px',
+          fontWeight: '600',
+          color: '#ffffff',
+          marginBottom: '16px'
+        },
+        optionsGrid: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, 1fr)',
+          gap: '12px'
+        },
+        optionBubble: (selected) => ({
+          background: selected 
+            ? 'linear-gradient(135deg, rgba(0,212,255,0.3) 0%, rgba(0,212,255,0.1) 100%)'
+            : 'rgba(255,255,255,0.05)',
+          border: selected ? '2px solid #00d4ff' : '2px solid rgba(255,255,255,0.1)',
+          borderRadius: '16px',
+          padding: '16px 12px',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px'
+        }),
+        optionIcon: (selected, animation) => ({
+          fontSize: '24px',
+          display: 'inline-block',
+          animation: selected ? `${animation} 1s ease-in-out infinite` : 'none'
+        }),
+        optionLabel: {
+          fontSize: '13px',
+          color: 'rgba(255,255,255,0.9)',
+          textAlign: 'center'
+        },
+        sliderContainer: {
+          padding: '20px 0',
+          userSelect: 'none',
+          WebkitUserSelect: 'none'
+        },
+        sliderValueContainer: {
+          textAlign: 'center',
+          marginBottom: '24px',
+          userSelect: 'none'
+        },
+        sliderValue: {
+          fontSize: '56px',
+          fontWeight: '700',
+          color: '#00d4ff',
+          lineHeight: 1,
+          userSelect: 'none'
+        },
+        sliderLabel: {
+          fontSize: '16px',
+          color: 'rgba(255,255,255,0.6)',
+          marginTop: '8px',
+          fontWeight: '500',
+          letterSpacing: '1px',
+          userSelect: 'none'
+        },
+        sliderTrackContainer: {
+          position: 'relative',
+          height: '60px',
+          touchAction: 'none',
+          userSelect: 'none'
+        },
+        sliderTrack: {
+          position: 'absolute',
+          top: '50%',
+          left: 0,
+          right: 0,
+          height: '8px',
+          background: 'linear-gradient(90deg, #ef4444 0%, #fbbf24 50%, #4ade80 100%)',
+          borderRadius: '4px',
+          transform: 'translateY(-50%)'
+        },
+        sliderThumb: (percentage) => ({
+          position: 'absolute',
+          top: '50%',
+          left: `${percentage}%`,
+          transform: 'translate(-50%, -50%)',
+          cursor: 'grab',
+          transition: isDragging ? 'none' : 'left 0.1s ease-out',
+          zIndex: 10,
+          userSelect: 'none'
+        }),
+        sliderLabels: {
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontSize: '12px',
+          color: 'rgba(255,255,255,0.5)',
+          marginTop: '16px',
+          userSelect: 'none'
+        },
+        moodGrid: {
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: '8px'
+        },
+        moodOption: (selected, color) => ({
+          flex: 1,
+          background: selected 
+            ? `linear-gradient(135deg, ${color}33 0%, ${color}11 100%)`
+            : 'rgba(255,255,255,0.05)',
+          border: selected ? `2px solid ${color}` : '2px solid rgba(255,255,255,0.1)',
+          borderRadius: '16px',
+          padding: '16px 8px',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px'
+        }),
+        moodEmoji: (selected, animation) => ({
+          fontSize: '32px',
+          display: 'inline-block',
+          animation: selected ? `${animation} 1s ease-in-out infinite` : 'none'
+        }),
+        moodLabel: {
+          fontSize: '11px',
+          color: 'rgba(255,255,255,0.8)',
+          textAlign: 'center'
+        },
+        yesNoContainer: {
+          display: 'flex',
+          gap: '16px'
+        },
+        yesNoButton: (selected, isYes) => ({
+          flex: 1,
+          background: selected 
+            ? isYes 
+              ? 'linear-gradient(135deg, rgba(74,222,128,0.3) 0%, rgba(74,222,128,0.1) 100%)'
+              : 'linear-gradient(135deg, rgba(239,68,68,0.3) 0%, rgba(239,68,68,0.1) 100%)'
+            : 'rgba(255,255,255,0.05)',
+          border: selected 
+            ? isYes ? '2px solid #4ade80' : '2px solid #ef4444'
+            : '2px solid rgba(255,255,255,0.1)',
+          borderRadius: '16px',
+          padding: '24px',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '12px'
+        }),
+        yesNoIcon: (selected, isYes) => ({
+          fontSize: '36px',
+          display: 'inline-block',
+          animation: selected ? (isYes ? 'success-bounce 0.6s ease-in-out infinite' : 'stress-shake 0.5s ease-in-out infinite') : 'none'
+        }),
+        yesNoLabel: {
+          fontSize: '16px',
+          fontWeight: '600',
+          color: 'rgba(255,255,255,0.9)'
+        },
+        divider: {
+          height: '1px',
+          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
+          margin: '24px 0'
+        },
+        feedbackText: {
+          marginTop: '16px',
+          padding: '16px',
+          background: 'rgba(74, 222, 128, 0.1)',
+          border: '1px solid rgba(74, 222, 128, 0.3)',
+          borderRadius: '12px',
+          color: '#4ade80',
+          fontSize: '14px',
+          fontWeight: '500',
+          textAlign: 'center'
+        },
+        textArea: {
+          width: '100%',
+          minHeight: '100px',
+          padding: '16px',
+          background: 'rgba(255,255,255,0.05)',
+          border: '2px solid rgba(255,255,255,0.1)',
+          borderRadius: '12px',
+          color: '#ffffff',
+          fontSize: '16px',
+          fontFamily: "'SF Pro Display', -apple-system, sans-serif",
+          resize: 'none',
+          outline: 'none',
+          boxSizing: 'border-box',
+          marginTop: '16px'
+        },
+        optionalSection: {
+          marginTop: '40px',
+          padding: '24px',
+          background: 'rgba(255,255,255,0.02)',
+          borderRadius: '20px',
+          border: '1px dashed rgba(255,255,255,0.1)'
+        },
+        optionalLabel: {
+          fontSize: '12px',
+          color: 'rgba(255,255,255,0.4)',
+          letterSpacing: '2px',
+          marginBottom: '8px',
+          textTransform: 'uppercase'
+        },
+        optionalTitle: {
+          fontSize: '16px',
+          fontWeight: '500',
+          color: 'rgba(255,255,255,0.7)',
+          marginBottom: '4px'
+        },
+        optionalSubtitle: {
+          fontSize: '13px',
+          color: 'rgba(255,255,255,0.4)',
+          marginBottom: '16px'
+        },
+        outroContainer: {
+          position: 'relative',
+          zIndex: 1,
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '40px 24px',
+          opacity: showContent ? 1 : 0,
+          transform: showContent ? 'translateY(0)' : 'translateY(20px)',
+          transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
+        },
+        statsCard: {
+          background: 'rgba(255,255,255,0.05)',
+          borderRadius: '16px',
+          padding: '24px',
+          marginBottom: '24px',
+          border: '1px solid rgba(255,255,255,0.1)'
+        },
+        statsTitle: {
+          fontSize: '12px',
+          color: 'rgba(255,255,255,0.5)',
+          letterSpacing: '2px',
+          marginBottom: '20px',
+          textTransform: 'uppercase',
+          textAlign: 'center'
+        },
+        statsGrid: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, 1fr)',
+          gap: '20px'
+        },
+        statItem: {
+          textAlign: 'center',
+          padding: '12px',
+          background: 'rgba(255,255,255,0.03)',
+          borderRadius: '12px'
+        },
+        statValue: (color = '#00d4ff') => ({
+          fontSize: '24px',
+          fontWeight: '700',
+          color: color
+        }),
+        statLabel: {
+          fontSize: '11px',
+          color: 'rgba(255,255,255,0.5)',
+          marginTop: '6px',
+          textTransform: 'uppercase',
+          letterSpacing: '1px'
+        },
+        weeklyCard: {
+          background: 'linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(0,212,255,0.02) 100%)',
+          borderRadius: '16px',
+          padding: '20px',
+          marginBottom: '24px',
+          border: '1px solid rgba(0,212,255,0.2)'
+        },
+        weeklyTitle: {
+          fontSize: '12px',
+          color: '#00d4ff',
+          letterSpacing: '2px',
+          marginBottom: '12px',
+          textTransform: 'uppercase',
+          textAlign: 'center'
+        },
+        weeklyStats: {
+          display: 'flex',
+          justifyContent: 'space-around',
+          textAlign: 'center'
+        },
+        weeklyStat: {
+          flex: 1
+        },
+        weeklyValue: {
+          fontSize: '20px',
+          fontWeight: '600',
+          color: 'rgba(255,255,255,0.8)'
+        },
+        weeklyLabel: {
+          fontSize: '10px',
+          color: 'rgba(255,255,255,0.4)',
+          marginTop: '4px'
+        },
+        outroIcon: {
+          width: '100px',
+          height: '100px',
+          margin: '0 auto 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          animation: 'float 3s ease-in-out infinite'
+        },
+        title: {
+          fontSize: '32px',
+          fontWeight: '700',
+          letterSpacing: '-1px',
+          marginBottom: '16px',
+          background: 'linear-gradient(135deg, #ffffff 0%, #00d4ff 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+          textAlign: 'center'
+        },
+        outroMediaContainer: {
+          background: 'linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(0,212,255,0.05) 100%)',
+          borderRadius: '24px',
+          padding: '40px',
+          border: '1px solid rgba(0,212,255,0.2)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '200px',
+          position: 'relative',
+          overflow: 'hidden',
+          flex: 1,
+          marginTop: '24px'
+        },
+        startOverLink: {
+          marginTop: '24px',
+          textAlign: 'right',
+          paddingRight: '8px'
+        },
+        startOverText: {
+          fontSize: '13px',
+          color: 'rgba(255,255,255,0.4)',
+          cursor: 'pointer',
+          background: 'none',
+          border: 'none',
+          padding: '8px',
+          fontFamily: 'inherit'
+        }
+      };
+
+      const MarsIcon = () => (
+        <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%' }}>
+          <defs>
+            <radialGradient id="marsGradient" cx="30%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#e8724a" />
+              <stop offset="50%" stopColor="#c1440e" />
+              <stop offset="100%" stopColor="#8b2500" />
+            </radialGradient>
+            <radialGradient id="marsHighlight" cx="25%" cy="25%" r="40%">
+              <stop offset="0%" stopColor="rgba(255,200,150,0.4)" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="url(#marsGradient)" />
+          <ellipse cx="35" cy="40" rx="12" ry="8" fill="rgba(139,37,0,0.4)" />
+          <ellipse cx="60" cy="55" rx="15" ry="10" fill="rgba(139,37,0,0.3)" />
+          <ellipse cx="45" cy="65" rx="8" ry="5" fill="rgba(139,37,0,0.35)" />
+          <circle cx="30" cy="50" r="8" fill="rgba(200,100,50,0.3)" />
+          <path d="M40 45 Q55 48 75 42" stroke="rgba(139,37,0,0.5)" strokeWidth="3" fill="none" />
+          <ellipse cx="50" cy="12" rx="20" ry="6" fill="rgba(255,255,255,0.6)" />
+          <ellipse cx="50" cy="88" rx="15" ry="4" fill="rgba(255,255,255,0.4)" />
+          <circle cx="50" cy="50" r="45" fill="url(#marsHighlight)" />
+        </svg>
+      );
+
+      const RocketThumb = () => (
+        <svg viewBox="0 0 32 48" fill="none" style={{ width: '32px', height: '48px', filter: 'drop-shadow(0 4px 12px rgba(0,212,255,0.4))', pointerEvents: 'none' }}>
+          <path d="M16 0C16 0 6 12 6 28C6 34 10 40 16 44C22 40 26 34 26 28C26 12 16 0 16 0Z" fill="url(#rocketGrad)" />
+          <path d="M16 6C16 6 10 14 10 26C10 30 12 34 16 36C20 34 22 30 22 26C22 14 16 6 16 6Z" fill="#0a0a0f" />
+          <path d="M12 36L9 48H13L16 42L19 48H23L20 36" fill="#ff6b35" />
+          <ellipse cx="16" cy="36" rx="4" ry="2" fill="#ff6b35" opacity="0.6" />
+          <path d="M6 28C3 28 0 32 0 32L6 35" fill="url(#rocketGrad)" />
+          <path d="M26 28C29 28 32 32 32 32L26 35" fill="url(#rocketGrad)" />
+          <circle cx="16" cy="18" r="4" fill="#00d4ff" />
+          <circle cx="16" cy="18" r="2" fill="#ffffff" opacity="0.8" />
+          <defs>
+            <linearGradient id="rocketGrad" x1="16" y1="0" x2="16" y2="44">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#b0b0b0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      );
+
+      const IntroScreen = () => (
+        <div style={styles.introContainer}>
+          <div style={styles.introHeader}>
+            <div style={styles.introLogo}>MISSION LOG</div>
+            <div style={styles.introDate}>{formatDate()}</div>
+          </div>
+          <div style={styles.introCenterContent}>
+            <h1 style={styles.introTitle}>Good Morning, Dad</h1>
+            <div style={styles.mediaContainer}>
+              <div style={styles.mediaPlaceholder}>
+                <div style={styles.mediaIcon}>🎬</div>
+                <p style={{ margin: 0, fontSize: '14px' }}>Your Daily Inspiration</p>
+                <p style={{ margin: '8px 0 0', fontSize: '12px', opacity: 0.6 }}>
+                  Add videos, photos, or messages from loved ones
+                </p>
+              </div>
+            </div>
+          </div>
+          <div style={styles.introFooter}>
+            <button 
+              ref={buttonRef}
+              style={{
+                ...styles.button,
+                transform: isLaunching ? 'scale(0.98)' : 'scale(1)',
+                opacity: isLaunching ? 0.8 : 1
+              }}
+              onClick={handleLaunch}
+              disabled={isLaunching}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <span className={isLaunching ? 'rocket-lift' : ''} style={{ fontSize: '20px', display: 'inline-block' }}>🚀</span> 
+                <span style={{ opacity: isLaunching ? 0 : 1, transition: 'opacity 0.2s ease' }}>Let's Log</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      );
+
+      const LogScreen = () => {
+        const sliderPercentage = ((logData.sleepQuality - 1) / 9) * 100;
+
+        return (
+          <div style={styles.content}>
+            <div style={styles.header}>
+              <div style={styles.logo}>DAILY LOG</div>
+            </div>
+
+            <div style={styles.questionSection}>
+              <div style={{ marginBottom: '16px' }}>
+                <span style={styles.questionNumber}>1 OF 5</span>
+              </div>
+              <h3 style={styles.questionTitle}>What time did you fall asleep?</h3>
+              <div style={styles.optionsGrid}>
+                {sleepTimes.map(time => (
+                  <div
+                    key={time.value}
+                    style={styles.optionBubble(logData.sleepTime === time.value)}
+                    onClick={() => setLogData(prev => ({ ...prev, sleepTime: time.value }))}
+                  >
+                    <span style={styles.optionIcon(logData.sleepTime === time.value, time.animation)}>{time.icon}</span>
+                    <span style={styles.optionLabel}>{time.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={styles.divider} />
+
+            <div style={styles.questionSection}>
+              <div style={{ marginBottom: '16px' }}>
+                <span style={styles.questionNumber}>2 OF 5</span>
+              </div>
+              <h3 style={styles.questionTitle}>Rate your sleep quality</h3>
+              <div style={styles.sliderContainer}>
+                <div style={styles.sliderValueContainer}>
+                  <div style={styles.sliderValue}>{logData.sleepQuality}</div>
+                  <div style={styles.sliderLabel}>{getQualityLabel(logData.sleepQuality)}</div>
+                </div>
+                <div 
+                  style={styles.sliderTrackContainer}
+                  onMouseDown={(e) => { e.preventDefault(); setIsDragging(true); handleSliderInteraction(e, e.currentTarget); }}
+                  onMouseMove={(e) => { if (isDragging) { e.preventDefault(); handleSliderInteraction(e, e.currentTarget); } }}
+                  onMouseUp={() => setIsDragging(false)}
+                  onMouseLeave={() => setIsDragging(false)}
+                  onTouchStart={(e) => { setIsDragging(true); handleSliderInteraction(e, e.currentTarget); }}
+                  onTouchMove={(e) => { if (isDragging) { handleSliderInteraction(e, e.currentTarget); } }}
+                  onTouchEnd={() => setIsDragging(false)}
+                >
+                  <div style={styles.sliderTrack} />
+                  <div style={styles.sliderThumb(sliderPercentage)}>
+                    <RocketThumb />
+                  </div>
+                </div>
+                <div style={styles.sliderLabels}>
+                  <span>1 — Terrible</span>
+                  <span>10 — Amazing</span>
+                </div>
+              </div>
+            </div>
+
+            <div style={styles.divider} />
+
+            <div style={styles.questionSection}>
+              <div style={{ marginBottom: '16px' }}>
+                <span style={styles.questionNumber}>3 OF 5</span>
+              </div>
+              <h3 style={styles.questionTitle}>Any sleep disruptions?</h3>
+              <div style={styles.optionsGrid}>
+                {sleepConditions.map(condition => (
+                  <div
+                    key={condition.value}
+                    style={styles.optionBubble(logData.sleepConditions.includes(condition.value))}
+                    onClick={() => toggleCondition(condition.value)}
+                  >
+                    <span style={styles.optionIcon(logData.sleepConditions.includes(condition.value), condition.animation)}>{condition.icon}</span>
+                    <span style={styles.optionLabel}>{condition.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={styles.divider} />
+
+            <div style={styles.questionSection}>
+              <div style={{ marginBottom: '16px' }}>
+                <span style={styles.questionNumber}>4 OF 5</span>
+              </div>
+              <h3 style={styles.questionTitle}>How are you feeling this morning?</h3>
+              <div style={styles.moodGrid}>
+                {moods.map(mood => (
+                  <div
+                    key={mood.value}
+                    style={styles.moodOption(logData.morningMood === mood.value, mood.color)}
+                    onClick={() => setLogData(prev => ({ ...prev, morningMood: mood.value }))}
+                  >
+                    <span style={styles.moodEmoji(logData.morningMood === mood.value, mood.animation)}>{mood.emoji}</span>
+                    <span style={styles.moodLabel}>{mood.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={styles.divider} />
+
+            <div style={styles.questionSection}>
+              <div style={{ marginBottom: '16px' }}>
+                <span style={styles.questionNumber}>5 OF 5</span>
+              </div>
+              <h3 style={styles.questionTitle}>Are you content with the choices you made yesterday to reach your goals?</h3>
+              <div style={styles.yesNoContainer}>
+                <div
+                  style={styles.yesNoButton(logData.contentWithChoices === true, true)}
+                  onClick={() => setLogData(prev => ({ ...prev, contentWithChoices: true, whyNotContent: '' }))}
+                >
+                  <span style={styles.yesNoIcon(logData.contentWithChoices === true, true)}>✅</span>
+                  <span style={styles.yesNoLabel}>Yes</span>
+                </div>
+                <div
+                  style={styles.yesNoButton(logData.contentWithChoices === false, false)}
+                  onClick={() => setLogData(prev => ({ ...prev, contentWithChoices: false }))}
+                >
+                  <span style={styles.yesNoIcon(logData.contentWithChoices === false, false)}>❌</span>
+                  <span style={styles.yesNoLabel}>No</span>
+                </div>
+              </div>
+              
+              {logData.contentWithChoices === true && (
+                <div style={styles.feedbackText}>Great job 👏</div>
+              )}
+              
+              {logData.contentWithChoices === false && (
+                <textarea
+                  style={styles.textArea}
+                  placeholder="What held you back? (optional)"
+                  value={logData.whyNotContent}
+                  onChange={(e) => setLogData(prev => ({ ...prev, whyNotContent: e.target.value }))}
+                />
+              )}
+            </div>
+
+            <div style={styles.optionalSection}>
+              <div style={styles.optionalLabel}>NOT REQUIRED</div>
+              <div style={styles.optionalTitle}>Optional Dump</div>
+              <div style={styles.optionalSubtitle}>Share ideas, wants, needs, changes, or anything that comes to mind</div>
+              <textarea
+                style={{ ...styles.textArea, marginTop: 0, minHeight: '120px', background: 'rgba(255,255,255,0.03)' }}
+                placeholder="Whatever's on your mind..."
+                value={logData.optionalDump}
+                onChange={(e) => setLogData(prev => ({ ...prev, optionalDump: e.target.value }))}
+              />
+            </div>
+
+            <div style={{ height: '32px' }} />
+
+            <button 
+              style={{ ...styles.button, ...(isLogComplete() ? {} : styles.buttonDisabled) }}
+              onClick={() => isLogComplete() && handleComplete()}
+              disabled={!isLogComplete() || isCompleting}
+            >
+              {isCompleting ? 'Transmitting...' : 'Complete Log ✓'}
+            </button>
+
+            {isCompleting && (
+              <div className="mission-complete-overlay">
+                <div className="scan-line scan-1" />
+                <div className="scan-line scan-2" />
+                <div className="scan-line scan-3" />
+                <div className="data-stream">
+                  {[...Array(30)].map((_, i) => (
+                    <div key={i} className="data-particle" style={{ '--delay': `${Math.random() * 1}s`, '--x-start': `${Math.random() * 100}%`, '--duration': `${0.8 + Math.random() * 0.6}s` }} />
+                  ))}
+                </div>
+                <div className="mission-emblem">
+                  <div className="emblem-ring ring-outer" />
+                  <div className="emblem-ring ring-middle" />
+                  <div className="emblem-ring ring-inner" />
+                  <div className="emblem-check">
+                    <svg viewBox="0 0 24 24" fill="none" style={{ width: '40px', height: '40px' }}>
+                      <path d="M4 12L10 18L20 6" stroke="#00d4ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="check-path" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="transmission-text">DATA TRANSMITTED</div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      const OutroScreen = () => (
+        <div style={styles.outroContainer}>
+          <div style={styles.header}>
+            <div style={styles.logo}>MISSION COMPLETE</div>
+          </div>
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <div style={styles.outroIcon}>
+              <MarsIcon />
+            </div>
+            <h1 style={styles.title}>Ready For Liftoff</h1>
+          </div>
+          <div style={styles.statsCard}>
+            <div style={styles.statsTitle}>Today's Log Summary</div>
+            <div style={styles.statsGrid}>
+              <div style={styles.statItem}>
+                <div style={styles.statValue('#00d4ff')}>{getSleepTimeLabel(logData.sleepTime)}</div>
+                <div style={styles.statLabel}>Bedtime</div>
+              </div>
+              <div style={styles.statItem}>
+                <div style={styles.statValue(getSleepScoreColor(logData.sleepQuality))}>{logData.sleepQuality}</div>
+                <div style={styles.statLabel}>Sleep Score</div>
+              </div>
+              <div style={styles.statItem}>
+                <div style={styles.statValue('#00d4ff')}>{getDisruptionsDisplay()}</div>
+                <div style={styles.statLabel}>Disruptions</div>
+              </div>
+              <div style={styles.statItem}>
+                <div style={styles.statValue('#00d4ff')}>{moods.find(m => m.value === logData.morningMood)?.emoji || '—'}</div>
+                <div style={styles.statLabel}>Mood</div>
+              </div>
+              <div style={{ ...styles.statItem, gridColumn: 'span 2' }}>
+                <div style={styles.statValue(logData.contentWithChoices ? '#4ade80' : '#ef4444')}>
+                  {logData.contentWithChoices ? '✓ On Track' : '✗ Off Track'}
+                </div>
+                <div style={styles.statLabel}>Goals Progress</div>
+              </div>
+            </div>
+          </div>
+          {isSunday && (
+            <div style={styles.weeklyCard}>
+              <div style={styles.weeklyTitle}>Weekly Overview</div>
+              <div style={styles.weeklyStats}>
+                <div style={styles.weeklyStat}><div style={styles.weeklyValue}>—</div><div style={styles.weeklyLabel}>Avg Sleep</div></div>
+                <div style={styles.weeklyStat}><div style={styles.weeklyValue}>—</div><div style={styles.weeklyLabel}>Avg Mood</div></div>
+                <div style={styles.weeklyStat}><div style={styles.weeklyValue}>—</div><div style={styles.weeklyLabel}>Goals Met</div></div>
+              </div>
+            </div>
+          )}
+          <div style={styles.outroMediaContainer}>
+            <div style={styles.mediaPlaceholder}>
+              <div style={styles.mediaIcon}>🎬</div>
+              <p style={{ margin: 0, fontSize: '14px' }}>Daily Motivation</p>
+              <p style={{ margin: '8px 0 0', fontSize: '12px', opacity: 0.6 }}>Funny memes, family videos, or inspiring content</p>
+            </div>
+          </div>
+          <div style={styles.startOverLink}>
+            <button style={styles.startOverText} onClick={handleStartOver}>start over</button>
+          </div>
+        </div>
+      );
+
+      return (
+        <div style={styles.container}>
+          <div style={styles.stars}>
+            {stars.map(star => (
+              <div key={star.id} style={styles.star(star)} />
+            ))}
+          </div>
+          {screen === 'intro' && <IntroScreen />}
+          {screen === 'log' && <LogScreen />}
+          {screen === 'outro' && <OutroScreen />}
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<MorningMissionLog />);
+  </script>
+</body>
+</html>
